@@ -60,7 +60,7 @@ The sections below cover running your own instance.
 ## Quick Start
 
 ### Prerequisites
-- Node.js 22.23.5+ (for development)
+- Node.js 22.24.0+ (for development)
 - Docker (for production deployment)
 
 ### Installation

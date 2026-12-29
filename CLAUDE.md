@@ -51,7 +51,8 @@ Tools:
 - SSE: API key passed as query parameter: `/sse?apiKey=YOUR_KEY`
 - HTTP: API key in header: `X-API-Key: YOUR_KEY`
 - Each connection creates its own MCP server instance with the provided API key
-- API key is appended to all SMS API requests
+- The key goes to the SMS API in the `X-API-Key` header, never in the URL (the API stops accepting
+  `?key=` on March 15, 2027)
 
 ## Environment Configuration
 

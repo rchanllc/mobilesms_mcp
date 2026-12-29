@@ -123,11 +123,11 @@ class SMSMCPServer {
     makeAPIRequest(params) {
         return __awaiter(this, void 0, void 0, function* () {
             const url = new URL(this.config.baseUrl);
-            url.searchParams.append('key', this.config.apiKey);
             for (const [key, value] of Object.entries(params)) {
                 url.searchParams.append(key, value);
             }
             const response = yield axios_1.default.get(url.toString(), {
+                headers: { 'X-API-Key': this.config.apiKey },
                 timeout: 30000, // 30 second timeout
             });
             return response.data;

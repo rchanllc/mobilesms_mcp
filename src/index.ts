@@ -89,13 +89,13 @@ class SMSMCPServer {
 
   private async makeAPIRequest(params: Record<string, string>) {
     const url = new URL(this.config.baseUrl);
-    url.searchParams.append('key', this.config.apiKey);
-    
     for (const [key, value] of Object.entries(params)) {
       url.searchParams.append(key, value);
     }
 
     const response = await axios.get(url.toString(), {
+      // In a header, never in the URL: the API stops accepting ?key= on March 15, 2027.
+      headers: { 'X-API-Key': this.config.apiKey },
       timeout: 30000, // 30 second timeout
     });
 

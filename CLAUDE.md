@@ -56,6 +56,19 @@ Tools:
 - The key goes to the SMS API in the `X-API-Key` header, never in the URL (the API stops accepting
   `?key=` on March 15, 2027)
 
+## Versioning and the npm package
+
+- Published to npm as `@mobilesmsio/mcp-server` (bin `mobilesms-mcp`, the stdio server) and listed
+  in the MCP Registry from `server.json` (`mcpName` io.github.rchanllc/mobilesms_mcp).
+- The version lives in three places that must match: `package.json` `version` and both
+  `version` fields in `server.json`. Code reads it from `package.json` at runtime
+  (`src/version.ts`), so the MCP handshake, `/health` and `/api/info` show the running release.
+- Every change that reaches `main`, dependency updates included, gets a version bump.
+- `server.json` `description` must stay at most 100 characters. Only the SSE remote is listed:
+  `/mcp` handles just `tools/list` and `tools/call`, not a full Streamable HTTP session.
+- `npm run build` clears `dist/` first, so stale files never reach the package (`files: ["dist"]`).
+  Check the contents with `npm pack --dry-run` before publishing.
+
 ## Environment Configuration
 
 Required environment variables:

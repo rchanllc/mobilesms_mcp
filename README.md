@@ -175,6 +175,32 @@ Claude Desktop launches local commands, so use [`mcp-remote`](https://www.npmjs.
 
 Replace `YOUR_API_KEY_HERE` with your API key from mobilesms.io, then restart Claude Desktop. Requires Node.js 18+ on your machine.
 
+### Local (stdio) via npx — no clone needed
+
+Run the published [`@mobilesmsio/mcp-server`](https://www.npmjs.com/package/@mobilesmsio/mcp-server) package directly. Requires Node.js 22.24.0 or later.
+
+```json
+{
+  "mcpServers": {
+    "mobilesms": {
+      "command": "npx",
+      "args": ["-y", "@mobilesmsio/mcp-server"],
+      "env": {
+        "SMS_API_KEY": "YOUR_API_KEY_HERE"
+      }
+    }
+  }
+}
+```
+
+Claude Code CLI:
+
+```bash
+claude mcp add mobilesms -e SMS_API_KEY=YOUR_API_KEY -- npx -y @mobilesmsio/mcp-server
+```
+
+Or install it globally with `npm install -g @mobilesmsio/mcp-server` and use `"command": "mobilesms-mcp"`.
+
 ### Local Installation Method
 
 1. **Clone and build the repository:**

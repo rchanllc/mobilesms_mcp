@@ -20,6 +20,7 @@ import { fileURLToPath } from 'url';
 // After it, clients must send the key in the X-API-Key header.
 const SSE_QUERY_KEY_SUNSET = new Date('2027-03-15T00:00:00Z');
 import { TOOL_DEFS, buildParams, formatResult, toolsRestListing } from './tools.js';
+import { SERVER_VERSION } from './version.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -52,7 +53,7 @@ class SMSMCPSSEServer {
     const server = new Server(
       {
         name: 'mobilesms_mcp',
-        version: '1.0.0',
+        version: SERVER_VERSION,
       },
       {
         capabilities: {
@@ -144,7 +145,8 @@ class SMSMCPSSEServer {
       res.json({ 
         status: 'healthy', 
         timestamp: new Date().toISOString(),
-        server: 'MobileSMS.io SMS MCP SSE Server'
+        server: 'MobileSMS.io SMS MCP SSE Server',
+        version: SERVER_VERSION
       });
     });
 
@@ -152,7 +154,7 @@ class SMSMCPSSEServer {
     this.app.get('/api/info', (req, res) => {
       res.json({
         name: 'MobileSMS.io SMS MCP SSE Server',
-        version: '1.0.0',
+        version: SERVER_VERSION,
         transport: 'SSE + HTTP',
         endpoints: {
           sse: '/sse',

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rchanllc/mobilesms_mcp",
+  "description": "Rent phone numbers and receive SMS verification codes via MobileSMS.io, short- or long-term.",
+  "repository": {
+    "url": "https://github.com/rchanllc/mobilesms_mcp",
+    "source": "github"
+  },
+  "version": "1.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@mobilesmsio/mcp-server",
+      "version": "1.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "SMS_API_KEY",
+          "description": "Your MobileSMS.io API key, from your account at https://mobilesms.io",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "sse",
+      "url": "https://mcp.mobilesms.io/sse",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "Your MobileSMS.io API key.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

@@ -1,51 +1,66 @@
 {
-  "name": "mobilesms_mcp",
-  "version": "1.0.0",
-  "description": "MCP server for SMS API integration",
-  "main": "dist/index.js",
+  "name": "@mobilesmsio/mcp-server",
+  "version": "1.1.0",
+  "mcpName": "io.github.rchanllc/mobilesms_mcp",
+  "description": "MCP server for the MobileSMS.io API: rent phone numbers and receive SMS verification codes (short-term and long-term US numbers) from AI assistants",
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rchanllc/mobilesms_mcp.git"
+  },
+  "homepage": "https://github.com/rchanllc/mobilesms_mcp#readme",
+  "bugs": {
+    "url": "https://github.com/rchanllc/mobilesms_mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mobilesms",
+    "sms",
+    "sms-verification",
+    "phone-number",
+    "otp",
+    "ai-agent"
+  ],
+  "bin": {
+    "mobilesms-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.24.0"
+  },
   "scripts": {
-    "build": "npx tsc && cp src/swagger.json dist/swagger.json",
+    "build": "rm -rf dist && tsc && cp src/swagger.json dist/swagger.json",
     "start": "node dist/index.js",
     "start:sse": "node dist/sse-server.js",
     "dev": "tsx src/index.ts",
     "dev:sse": "tsx watch src/sse-server.ts",
     "dev:sse:build": "npm run build && node --watch dist/sse-server.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
     "docker:build": "sudo docker build -t mobilesms_mcp .",
     "docker:run": "sudo docker run -p 6900:6900 -e SMS_API_BASE_URL=https://mobilesms.io/webapp/api.php mobilesms_mcp",
     "docker:compose": "sudo docker-compose up -d",
     "docker:compose:build": "sudo docker-compose up --build -d",
-    "docker:logs": "sudo docker-compose logs -f mobilesms_mcp"
+    "docker:logs": "sudo docker-compose logs -f mobilesms_mcp",
+    "prepublishOnly": "npm run build"
   },
-  "bin": {
-    "mobilesms-mcp": "./dist/index.js"
-  },
-  "engines": {
-    "node": ">=22.24.0"
-  },
-  "keywords": [
-    "mcp",
-    "sms",
-    "api"
-  ],
-  "author": "",
-  "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@types/swagger-ui-express": "4.1.8",
     "axios": "1.22.0",
     "cors": "2.8.6",
-    "eventsource": "4.0.0",
     "express": "5.3.0",
-    "node-fetch": "3.3.2",
     "swagger-ui-express": "5.0.1"
   },
   "devDependencies": {
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "@types/node": "24.0.0",
-    "ts-node": "10.9.2",
+    "@types/swagger-ui-express": "4.1.8",
     "tsx": "4.23.16",
     "typescript": "5.8.3"
   }

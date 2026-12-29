@@ -10,6 +10,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import axios from 'axios';
 import { TOOL_DEFS, buildParams, formatResult } from './tools.js';
+import { SERVER_VERSION } from './version.js';
 
 interface SMSAPIConfig {
   baseUrl: string;
@@ -24,7 +25,7 @@ class SMSMCPServer {
     this.server = new Server(
       {
         name: 'mobilesms_mcp',
-        version: '1.0.0',
+        version: SERVER_VERSION,
       },
       {
         capabilities: {
@@ -115,7 +116,7 @@ class SMSMCPServer {
   async run() {
     const transport = new StdioServerTransport();
     await this.server.connect(transport);
-    console.error('SMS MCP server running on stdio');
+    console.error(`MobileSMS.io MCP server ${SERVER_VERSION} running on stdio`);
   }
 }
 

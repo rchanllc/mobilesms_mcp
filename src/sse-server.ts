@@ -384,13 +384,13 @@ class SMSMCPSSEServer {
 
   private async makeAPIRequest(config: SMSAPIConfig, params: Record<string, string>) {
     const url = new URL(config.baseUrl);
-    url.searchParams.append('key', config.apiKey);
-    
     for (const [key, value] of Object.entries(params)) {
       url.searchParams.append(key, value);
     }
 
     const response = await axios.get(url.toString(), {
+      // In a header, never in the URL: the API stops accepting ?key= on March 15, 2027.
+      headers: { 'X-API-Key': config.apiKey },
       timeout: 30000,
     });
 

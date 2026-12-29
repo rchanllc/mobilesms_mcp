@@ -106,7 +106,7 @@
       "get": {
         "tags": ["MCP"],
         "summary": "SSE endpoint for MCP communication",
-        "description": "Connect to this endpoint for Server-Sent Events based MCP communication. Send your MobileSMS.io API key in the X-API-Key header. The apiKey query parameter is still accepted but deprecated, because it puts the key in URLs and logs. This is the recommended endpoint for Claude Code CLI integration.",
+        "description": "Connect to this endpoint for Server-Sent Events based MCP communication. Send your MobileSMS.io API key in the X-API-Key header. The apiKey query parameter is deprecated, because it puts the key in URLs and logs, and stops working on March 15, 2027. This is the recommended endpoint for Claude Code CLI integration.",
         "security": [{ "ApiKeyAuth": [] }],
         "parameters": [
           {
@@ -114,7 +114,7 @@
             "in": "query",
             "required": false,
             "deprecated": true,
-            "description": "Deprecated: use the X-API-Key header instead",
+            "description": "Deprecated, stops working on March 15, 2027: use the X-API-Key header instead",
             "schema": {
               "type": "string"
             }
@@ -133,7 +133,7 @@
             }
           },
           "400": {
-            "description": "Missing MobileSMS.io API key (X-API-Key header)"
+            "description": "Missing MobileSMS.io API key (X-API-Key header), or apiKey query parameter used on or after March 15, 2027"
           }
         }
       }

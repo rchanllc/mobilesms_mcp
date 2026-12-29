@@ -15,6 +15,10 @@ import swaggerUi from 'swagger-ui-express';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
+
+// /sse?apiKey= stops working at this moment, the same day the MobileSMS API drops ?key=.
+// After it, clients must send the key in the X-API-Key header.
+const SSE_QUERY_KEY_SUNSET = new Date('2027-03-15T00:00:00Z');
 import { TOOL_DEFS, buildParams, formatResult, toolsRestListing } from './tools.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -308,24 +312,29 @@ class SMSMCPSSEServer {
 
     // SSE endpoint for establishing the SSE stream
     this.app.get('/sse', async (req, res) => {
-      // Prefer the X-API-Key header so the key stays out of URLs and access logs.
-      // ?apiKey= is still accepted so existing client configs keep working; it is deprecated.
-      const headerKey = req.headers['x-api-key'];
-      const queryKey = req.query.apiKey;
-      const apiKey =
-        (typeof headerKey === 'string' && headerKey) ||
-        (typeof queryKey === 'string' && queryKey) ||
-        '';
+      // The key belongs in the X-API-Key header, out of URLs and access logs. ?apiKey= is
+      // accepted until SSE_QUERY_KEY_SUNSET so existing client configs keep working.
+      const headerKey = typeof req.headers['x-api-key'] === 'string' ? req.headers['x-api-key'] : '';
+      const queryKey = typeof req.query.apiKey === 'string' ? req.query.apiKey : '';
 
+      if (!headerKey && queryKey) {
+        if (Date.now() >= SSE_QUERY_KEY_SUNSET.getTime()) {
+          res.status(400).json({
+            error: 'Passing the API key in the URL (?apiKey=) stopped working on March 15, 2027. Send it in the X-API-Key header instead: https://mcp.mobilesms.io/setup/guide'
+          });
+          return;
+        }
+        console.warn('⚠️  SSE client sent the API key in the URL (?apiKey=); this stops working on March 15, 2027. Use the X-API-Key header');
+        res.setHeader('Deprecation', 'true');
+        res.setHeader('Sunset', SSE_QUERY_KEY_SUNSET.toUTCString());
+      }
+
+      const apiKey = headerKey || queryKey;
       if (!apiKey) {
         res.status(400).json({
           error: 'MobileSMS.io API key required. Use X-API-Key header'
         });
         return;
-      }
-
-      if (!headerKey) {
-        console.warn('⚠️  SSE client sent the API key in the URL (?apiKey=); the X-API-Key header is preferred');
       }
 
       console.log(`📡 New MCP SSE connection with API key: ${apiKey.substring(0, 8)}...`);

@@ -49,7 +49,8 @@ Tools:
 ### API Authentication Flow
 
 - SSE: API key in header: `X-API-Key: YOUR_KEY` on `GET /sse` (`/sse?apiKey=YOUR_KEY` is still
-  accepted for old client configs, deprecated, and logs a warning)
+  accepted for old client configs until March 15, 2027 (`SSE_QUERY_KEY_SUNSET`), with a warning
+  and `Deprecation`/`Sunset` headers; from then on it returns 400)
 - HTTP: API key in header: `X-API-Key: YOUR_KEY`
 - Each connection creates its own MCP server instance with the provided API key
 - The key goes to the SMS API in the `X-API-Key` header, never in the URL (the API stops accepting

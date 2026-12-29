@@ -145,7 +145,7 @@ curl -N -H "Accept: text/event-stream" \
   http://localhost:6900/sse
 ```
 
-`/sse?apiKey=YOUR_API_KEY` still works for older client configs, but it is deprecated: a key in the URL ends up in proxy and access logs. Use the header.
+`/sse?apiKey=YOUR_API_KEY` still works for older client configs until **March 15, 2027**, then returns an error: a key in the URL ends up in proxy and access logs. Use the header.
 
 ## Claude Desktop Integration
 

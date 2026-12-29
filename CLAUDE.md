@@ -48,7 +48,8 @@ Tools:
 
 ### API Authentication Flow
 
-- SSE: API key passed as query parameter: `/sse?apiKey=YOUR_KEY`
+- SSE: API key in header: `X-API-Key: YOUR_KEY` on `GET /sse` (`/sse?apiKey=YOUR_KEY` is still
+  accepted for old client configs, deprecated, and logs a warning)
 - HTTP: API key in header: `X-API-Key: YOUR_KEY`
 - Each connection creates its own MCP server instance with the provided API key
 - The key goes to the SMS API in the `X-API-Key` header, never in the URL (the API stops accepting

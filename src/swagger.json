@@ -106,13 +106,15 @@
       "get": {
         "tags": ["MCP"],
         "summary": "SSE endpoint for MCP communication",
-        "description": "Connect to this endpoint for Server-Sent Events based MCP communication. Requires apiKey query parameter for authentication. This is the recommended endpoint for Claude Code CLI integration.",
+        "description": "Connect to this endpoint for Server-Sent Events based MCP communication. Send your MobileSMS.io API key in the X-API-Key header. The apiKey query parameter is still accepted but deprecated, because it puts the key in URLs and logs. This is the recommended endpoint for Claude Code CLI integration.",
+        "security": [{ "ApiKeyAuth": [] }],
         "parameters": [
           {
             "name": "apiKey",
             "in": "query",
-            "required": true,
-            "description": "Your MobileSMS.io API key",
+            "required": false,
+            "deprecated": true,
+            "description": "Deprecated: use the X-API-Key header instead",
             "schema": {
               "type": "string"
             }
@@ -131,7 +133,7 @@
             }
           },
           "400": {
-            "description": "Missing MobileSMS.io apiKey query parameter"
+            "description": "Missing MobileSMS.io API key (X-API-Key header)"
           }
         }
       }
@@ -444,7 +446,7 @@
         "properties": {
           "command": {
             "type": "string",
-            "example": "claude mcp add -t sse mobilesms-server \"https://mcp.mobilesms.io/sse?apiKey=YOUR_SMS_API_KEY\""
+            "example": "claude mcp add -t sse mobilesms-server https://mcp.mobilesms.io/sse --header \"X-API-Key: YOUR_MOBILESMS_API_KEY\""
           },
           "description": {
             "type": "string",
@@ -471,8 +473,9 @@
       },
       "sse_endpoint": {
         "description": "Use the /sse endpoint for Claude Code CLI integration",
-        "url": "https://mcp.mobilesms.io/sse?apiKey=YOUR_MOBILESMS_API_KEY",
-        "usage": "Add to Claude Code CLI using: claude mcp add -t sse mobilesms-server \"https://mcp.mobilesms.io/sse?apiKey=YOUR_MOBILESMS_API_KEY\""
+        "url": "https://mcp.mobilesms.io/sse",
+        "authentication": "Pass your MobileSMS.io API key via X-API-Key header",
+        "usage": "Add to Claude Code CLI using: claude mcp add -t sse mobilesms-server https://mcp.mobilesms.io/sse --header \"X-API-Key: YOUR_MOBILESMS_API_KEY\""
       }
     },
     "tools": [
@@ -567,7 +570,7 @@
     ],
     "claude_code_setup": {
       "description": "To use this MCP server with Claude Code CLI, run the following command in your terminal",
-      "command": "claude mcp add -t sse mobilesms-server \"https://mcp.mobilesms.io/sse?apiKey=YOUR_MOBILESMS_API_KEY\"",
+      "command": "claude mcp add -t sse mobilesms-server https://mcp.mobilesms.io/sse --header \"X-API-Key: YOUR_MOBILESMS_API_KEY\"",
       "steps": [
         "1. Get your SMS API key from your MobileSMS.io account",
         "2. Open your terminal",

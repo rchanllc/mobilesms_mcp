@@ -11,10 +11,10 @@ Use the `claude mcp add` command with `-t sse` for SSE transport:
 
 ```bash
 # For local server
-claude mcp add -t sse sms-server "http://localhost:6900/sse?apiKey=YOUR_SMS_API_KEY"
+claude mcp add -t sse sms-server http://localhost:6900/sse --header "X-API-Key: YOUR_SMS_API_KEY"
 
 # For remote server (example)
-claude mcp add -t sse sms-server "https://your-domain.com/sse?apiKey=YOUR_SMS_API_KEY"
+claude mcp add -t sse sms-server https://your-domain.com/sse --header "X-API-Key: YOUR_SMS_API_KEY"
 ```
 
 Note: The API key is passed as a URL query parameter.
@@ -88,7 +88,7 @@ claude mcp remove sms-server
 ```bash
 # Remove and re-add with new parameters
 claude mcp remove sms-server
-claude mcp add -t sse sms-server "http://localhost:6900/sse?apiKey=NEW_API_KEY"
+claude mcp add -t sse sms-server http://localhost:6900/sse --header "X-API-Key: NEW_API_KEY"
 ```
 
 ## Troubleshooting
@@ -106,7 +106,7 @@ sudo docker-compose logs -f mobilesms_mcp
 ### Test the connection manually
 ```bash
 # This should show the endpoint event
-curl -N "http://localhost:6900/sse?apiKey=YOUR_API_KEY" | head -5
+curl -N http://localhost:6900/sse --header "X-API-Key: YOUR_API_KEY" | head -5
 ```
 
 ## Environment Variables Alternative
@@ -118,5 +118,5 @@ You can also set the API key as an environment variable:
 export SMS_API_KEY="your-api-key"
 
 # Then add the MCP without hardcoding the key
-claude mcp add -t sse sms-server "http://localhost:6900/sse?apiKey=$SMS_API_KEY"
+claude mcp add -t sse sms-server http://localhost:6900/sse --header "X-API-Key: $SMS_API_KEY"
 ```

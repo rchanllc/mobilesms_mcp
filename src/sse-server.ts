@@ -161,7 +161,7 @@ class SMSMCPSSEServer {
           config: '/setup/claude-code-config'
         },
         usage: {
-          sse: 'Connect to /sse?apiKey=your-mobilesms-api-key',
+          sse: 'Connect to /sse with an X-API-Key header (MobileSMS.io API key)',
           messages: 'Client POSTs to /messages?sessionId=<id> after SSE connection',
           http: 'POST to /mcp with JSON-RPC messages and X-API-Key header (MobileSMS.io API key)',
           docs: 'Visit /docs for API documentation'
@@ -179,7 +179,7 @@ class SMSMCPSSEServer {
       res.json({
         claude_code: {
           description: 'To use this MCP server with Claude Code CLI, run the following command in your terminal',
-          command: 'claude mcp add -t sse mobilesms-server "https://mcp.mobilesms.io/sse?apiKey=YOUR_MOBILESMS_API_KEY"',
+          command: 'claude mcp add -t sse mobilesms-server https://mcp.mobilesms.io/sse --header "X-API-Key: YOUR_MOBILESMS_API_KEY"',
           steps: [
             '1. Get your SMS API key from your MobileSMS.io account',
             '2. Open your terminal',
@@ -197,7 +197,7 @@ class SMSMCPSSEServer {
           },
           authentication: {
             http: 'Use X-API-Key header with YOUR_MOBILESMS_API_KEY',
-            sse: 'Pass apiKey as query parameter: /sse?apiKey=YOUR_MOBILESMS_API_KEY'
+            sse: 'Use X-API-Key header with YOUR_MOBILESMS_API_KEY when connecting to /sse'
           },
           examples: {
             curl_example: 'curl -X POST https://mcp.mobilesms.io/mcp -H "Content-Type: application/json" -H "X-API-Key: YOUR_MOBILESMS_API_KEY" -d \'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_balance","arguments":{}}}\'',
@@ -210,7 +210,7 @@ class SMSMCPSSEServer {
     // Claude Code CLI setup command endpoint
     this.app.get('/setup/claude-code-config', (req, res) => {
       const setup = {
-        command: 'claude mcp add -t sse mobilesms-server "https://mcp.mobilesms.io/sse?apiKey=YOUR_MOBILESMS_API_KEY"',
+        command: 'claude mcp add -t sse mobilesms-server https://mcp.mobilesms.io/sse --header "X-API-Key: YOUR_MOBILESMS_API_KEY"',
         description: 'Run this command in your terminal to add the MobileSMS MCP server to Claude Code CLI',
         steps: [
           '1. Get your SMS API key from your MobileSMS.io account',
@@ -308,13 +308,24 @@ class SMSMCPSSEServer {
 
     // SSE endpoint for establishing the SSE stream
     this.app.get('/sse', async (req, res) => {
-      const apiKey = req.query.apiKey as string;
-      
+      // Prefer the X-API-Key header so the key stays out of URLs and access logs.
+      // ?apiKey= is still accepted so existing client configs keep working; it is deprecated.
+      const headerKey = req.headers['x-api-key'];
+      const queryKey = req.query.apiKey;
+      const apiKey =
+        (typeof headerKey === 'string' && headerKey) ||
+        (typeof queryKey === 'string' && queryKey) ||
+        '';
+
       if (!apiKey) {
-        res.status(400).json({ 
-          error: 'API key required. Use: /sse?apiKey=your-api-key' 
+        res.status(400).json({
+          error: 'MobileSMS.io API key required. Use X-API-Key header'
         });
         return;
+      }
+
+      if (!headerKey) {
+        console.warn('⚠️  SSE client sent the API key in the URL (?apiKey=); the X-API-Key header is preferred');
       }
 
       console.log(`📡 New MCP SSE connection with API key: ${apiKey.substring(0, 8)}...`);
@@ -410,12 +421,12 @@ class SMSMCPSSEServer {
   async start() {
     this.app.listen(this.port, () => {
       console.log(`🚀 MobileSMS.io SMS MCP SSE Server running on port ${this.port}`);
-      console.log(`📡 MCP SSE endpoint: http://localhost:${this.port}/sse?apiKey=YOUR_API_KEY`);
+      console.log(`📡 MCP SSE endpoint: http://localhost:${this.port}/sse (X-API-Key header)`);
       console.log(`🔧 Health check: http://localhost:${this.port}/health`);
       console.log(`📚 API info: http://localhost:${this.port}/api/info`);
       console.log(`📖 API docs: http://localhost:${this.port}/docs`);
       console.log(`\n📋 Usage:`);
-      console.log(`   Connect MCP clients to: http://localhost:${this.port}/sse?apiKey=your-api-key`);
+      console.log(`   Connect MCP clients to: http://localhost:${this.port}/sse with header X-API-Key: your-api-key`);
       console.log(`   View API documentation at: http://localhost:${this.port}/docs`);
     });
   }

@@ -34,14 +34,14 @@ You don't need to run anything yourself. A public instance of this server is hos
 
 | Endpoint | URL |
 |---|---|
-| SSE | `https://mcp.mobilesms.io/sse?apiKey=YOUR_API_KEY` |
+| SSE | `https://mcp.mobilesms.io/sse` (with `X-API-Key` header) |
 | HTTP (JSON-RPC) | `https://mcp.mobilesms.io/mcp` (with `X-API-Key` header) |
 | Health | `https://mcp.mobilesms.io/health` |
 | API docs | `https://mcp.mobilesms.io/docs` |
 
 **Claude CLI:**
 ```bash
-claude mcp add -t sse mobilesms https://mcp.mobilesms.io/sse --sse-params '{"apiKey":"YOUR_API_KEY"}'
+claude mcp add -t sse mobilesms https://mcp.mobilesms.io/sse --header "X-API-Key: YOUR_API_KEY"
 ```
 
 **Quick check:**
@@ -136,13 +136,16 @@ curl -X POST \
 
 ### SSE Endpoint
 
-**Endpoint:** `GET /sse?apiKey=YOUR_API_KEY`  
+**Endpoint:** `GET /sse` with an `X-API-Key: YOUR_API_KEY` header  
 **Usage:** For MCP clients that support Server-Sent Events
 
 ```bash
 curl -N -H "Accept: text/event-stream" \
-  "http://localhost:6900/sse?apiKey=YOUR_API_KEY"
+  -H "X-API-Key: YOUR_API_KEY" \
+  http://localhost:6900/sse
 ```
+
+`/sse?apiKey=YOUR_API_KEY` still works for older client configs, but it is deprecated: a key in the URL ends up in proxy and access logs. Use the header.
 
 ## Claude Desktop Integration
 
@@ -158,8 +161,13 @@ Claude Desktop launches local commands, so use [`mcp-remote`](https://www.npmjs.
       "args": [
         "-y",
         "mcp-remote",
-        "https://mcp.mobilesms.io/sse?apiKey=YOUR_API_KEY_HERE"
-      ]
+        "https://mcp.mobilesms.io/sse",
+        "--header",
+        "X-API-Key:${MOBILESMS_API_KEY}"
+      ],
+      "env": {
+        "MOBILESMS_API_KEY": "YOUR_API_KEY_HERE"
+      }
     }
   }
 }
@@ -232,13 +240,13 @@ npm link
 Use the hosted server:
 
 ```bash
-claude mcp add -t sse mobilesms https://mcp.mobilesms.io/sse --sse-params '{"apiKey":"YOUR_API_KEY"}'
+claude mcp add -t sse mobilesms https://mcp.mobilesms.io/sse --header "X-API-Key: YOUR_API_KEY"
 ```
 
 Or point at a self-hosted instance:
 
 ```bash
-claude mcp add -t sse mobilesms http://localhost:6900/sse --sse-params '{"apiKey":"YOUR_API_KEY"}'
+claude mcp add -t sse mobilesms http://localhost:6900/sse --header "X-API-Key: YOUR_API_KEY"
 ```
 
 ## Development Scripts
